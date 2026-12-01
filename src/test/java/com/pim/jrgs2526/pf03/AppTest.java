@@ -1,37 +1,33 @@
 package com.pim.jrgs2526.pf03;
 
-
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Unit test for simple App.
  */
 public class AppTest {
-    @Test
-    public void testCalcularAprobado() {
+
+    @ParameterizedTest
+    @CsvSource({
+            "6, 1",
+            "2, -1"
+    })
+    public void testCalculateGrade(int mark, int expected) {
         App main = new App();
-        int resultado = main.calcularNota(6);
-        Assertions.assertEquals(1, resultado);
+        int result = main.calcularNota(mark);
+        Assertions.assertEquals(expected, result);
     }
 
-    @Test
-    public void testCalcularSuspenso() {
+    @ParameterizedTest
+    @ValueSource(ints = {63})
+    public void testCalculateGradeError(int invalidMark) {
         App main = new App();
-        int resultado = main.calcularNota(2);
-        Assertions.assertEquals(-1, resultado);
-    }
-
-    @Test
-    public void testCalcularError() {
-        App main = new App();
-        try {
-            int resultado = main.calcularNota(63);
-        }
-        catch (IllegalArgumentException e) {
-            Assertions.assertEquals("Error al calcular la nota", e.getMessage());
-            return;
-        }
-        Assertions.fail();
+        IllegalArgumentException e = Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> main.calcularNota(invalidMark));
+        Assertions.assertEquals("Error al calcular nota", e.getMessage());
     }
 }
